@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pakistan Navy Online Practice Test - PakShaheens Simulator</title>
+    <style>
+      :root {
+        --navy-primary: #0b2240;
+        --navy-light: #16365c;
+        --gold-accent: #c5a059;
+        --bg-light: #f5f7fa;
+        --success-color: #2e7d32;
+        --danger-color: #c62828;
+        --text-dark: #2d3748;
+        --border-color: #e2e8f0;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: var(--bg-light);
+        color: var(--text-dark);
+        line-height: 1.6;
+        margin: 0;
+        padding: 0;
+      }
+
+      .navbar {
+        background-color: var(--navy-primary);
+        color: #ffffff;
+        padding: 15px 10px;
+        text-align: center;
+        border-bottom: 4px solid var(--gold-accent);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      .navbar h1 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: 0.5px;
+        font-weight: 700;
+      }
+
+      .navbar p {
+        margin: 5px 0 0 0;
+        font-size: 11px;
+        color: #cbd5e1;
+      }
+
+      .main-container {
+        width: 100%;
+        max-width: 760px;
+        margin: 15px auto;
+        padding: 0 12px;
+      }
+
+      .card {
+        background: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        padding: 20px;
+        border: 1px solid var(--border-color);
+      }
+
+      /* Start Screen UI */
+      .welcome-title {
+        color: var(--navy-primary);
+        font-size: 20px;
+        margin-top: 0;
+        text-align: center;
+        font-weight: 700;
+      }
+
+      .instruction-list {
+        background-color: #f8fafc;
+        border-left: 4px solid var(--gold-accent);
+        padding: 15px 15px 15px 25px;
+        margin: 20px 0;
+        border-radius: 0 6px 6px 0;
+      }
+
+      .instruction-list li {
+        margin-bottom: 10px;
+        font-size: 14px;
+      }
+
+      /* Quiz Controls Header */
+      .quiz-meta-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+        gap: 10px;
+      }
+
+      .timer-badge {
+        background-color: #fef2f2;
+        color: var(--danger-color);
+        border: 1px solid #fee2e2;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: 700;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .progress-badge {
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        background: #f1f5f9;
+        padding: 5px 10px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+
+      /* Question Render Styles */
+      .question-wrapper {
+        display: none;
+      }
+
+      .question-wrapper.active {
+        display: block;
+      }
+
+      .question-tag {
+        display: inline-block;
+        background: var(--navy-light);
+        color: #fff;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 3px;
+        text-transform: uppercase;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+
+      .question-text {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--navy-primary);
+        margin-bottom: 20px;
+      }
+
+      .options-grid {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 25px 0;
+      }
+
+      .option-node {
+        background: #ffffff;
+        border: 2px solid var(--border-color);
+        padding: 12px 15px;
+        margin-bottom: 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 14px;
+        font-weight: 500;
+        position: relative;
+      }
+
+      .option-node:hover {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+      }
+
+      .option-node.selected {
+        background: #eff6ff;
+        border-color: #3b82f6;
+        color: #1d4ed8;
+      }
+
+      /* Custom Interactive Buttons */
+      .btn-prime {
+        background-color: var(--navy-primary);
+        color: #ffffff;
+        border: none;
+        padding: 12px 20px;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.2s;
+        display: inline-block;
+      }
+
+      .btn-prime:hover {
+        background-color: var(--navy-light);
+      }
+
+      .btn-center-wrapper {
+        text-align: center;
+        margin-top: 20px;
+      }
+
+      .nav-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn-secondary {
+        background-color: #ffffff;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        padding: 11px 15px;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background-color: #f8fafc;
+      }
+
+      .btn-secondary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* Evaluation View Panels */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .metric-card {
+        background: #f8fafc;
+        border: 1px solid var(--border-color);
+        padding: 15px;
+        text-align: center;
+        border-radius: 6px;
+      }
+
+      .metric-val {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--navy-primary);
+        margin-bottom: 4px;
+      }
+
+      .metric-lbl {
+        font-size: 12px;
+        color: #64748b;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+
+      .report-header {
+        font-size: 16px;
+        color: var(--navy-primary);
+        font-weight: 700;
+        margin: 25px 0 15px 0;
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 6px;
+      }
+
+      .report-node {
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        padding: 15px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+      }
+
+      .report-node.correct-edge {
+        border-left: 5px solid var(--success-color);
+      }
+
+      .report-node.wrong-edge {
+        border-left: 5px solid var(--danger-color);
+      }
+
+      .report-q {
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 10px;
+      }
+
+      .report-meta-line {
+        font-size: 13px;
+        margin-bottom: 5px;
+      }
+
+      .badge-err {
+        color: var(--danger-color);
+        font-weight: 600;
+      }
+
+      .badge-ok {
+        color: var(--success-color);
+        font-weight: 600;
+      }
+
+      .rationale-box {
+        font-size: 13px;
+        background-color: #f8fafc;
+        padding: 10px 12px;
+        border-radius: 4px;
+        margin-top: 10px;
+        border: 1px dashed #cbd5e1;
+        color: #475569;
+      }
+
+      /* Responsive Media Queries for Tablets and Small Mobile Screens */
+      @media (max-width: 600px) {
+        body {
+          padding: 0;
+        }
+        .main-container {
+          margin: 10px auto;
+        }
+        .card {
+          padding: 15px;
+          border-radius: 6px;
+        }
+        .navbar h1 {
+          font-size: 16px;
+        }
+        .quiz-meta-bar {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 8px;
+        }
+        .meta-right {
+          width: 100%;
+        }
+        .timer-badge {
+          display: block;
+          text-align: center;
+          width: 100%;
+        }
+        .metrics-grid {
+          grid-template-columns: 1fr;
+          gap: 10px;
+        }
+        .nav-actions {
+          flex-direction: column-reverse;
+          gap: 10px;
+        }
+        .nav-actions button {
+          width: 100%;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="navbar">
+      <h1>Pakistan Navy Recruitment Entry Test</h1>
+      <p>
+        PakShaheens Intelligent Testing Panel — Computer Based Test (CBT)
+        Simulator
+      </p>
+    </div>
+
+    <div class="main-container">
+      <!-- START SCREEN CONTAINER -->
+      <div id="start-view" class="card">
+        <h2 class="welcome-title">Initial Test Preparation Panel</h2>
+        <p
+          style="
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 20px;
+          "
+        >
+          Yeh online testing panel bilkul real computer-based initial exam
+          pattern par design kiya gaya hai.
+        </p>
+
+        <div class="instruction-list">
+          <h3
+            style="
+              margin: 0 0 10px 0;
+              color: var(--navy-primary);
+              font-size: 15px;
+            "
+          >
+            Test Instructions:
+          </h3>
+          <ul>
+            <li>
+              <strong>Total Time:</strong> Is test ke liye
+              <strong>30 Minutes</strong> ka time diya gaya hai.
+            </li>
+            <li>
+              <strong>Questions Shuffling:</strong> Har martaba start karne par
+              sawal aur unke options random order mein shuffle ho jayenge.
+            </li>
+            <li>
+              <strong>Negative Marking:</strong> Is test mein koi negative
+              marking nahi hai.
+            </li>
+            <li>
+              <strong>Result & Review:</strong> Test complete hone par ya timer
+              khatam hone par aapko mukammal wrong answers report aur
+              explanations milengi.
+            </li>
+          </ul>
+        </div>
+
+        <div class="btn-center-wrapper">
+          <button class="btn-prime" onclick="initiateQuizSession()">
+            Start Practice Test
+          </button>
+        </div>
+      </div>
+
+      <!-- EXAM INTERFACE SCREEN -->
+      <div id="quiz-view" class="card" style="display: none">
+        <div class="quiz-meta-bar">
+          <div>
+            <span class="progress-badge" id="hud-progress"
+              >Question 1 of 10</span
+            >
+          </div>
+          <div class="meta-right">
+            <span class="timer-badge"
+              >Remaining Time: <span id="hud-timer">30:00</span></span
+            >
+          </div>
+        </div>
+
+        <div id="dynamic-questions-anchor"></div>
+
+        <div class="nav-actions">
+          <button
+            id="ctrl-prev"
+            class="btn-secondary"
+            onclick="navigatePrevious()"
+          >
+            Previous Question
+          </button>
+          <button id="ctrl-next" class="btn-prime" onclick="navigateNext()">
+            Next Question
+          </button>
+        </div>
+      </div>
+
+      <!-- EVALUATION & ANALYSIS SCREEN -->
+      <div id="evaluation-view" class="card" style="display: none">
+        <h2 class="welcome-title" style="margin-bottom: 25px">
+          Test Assessment Report
+        </h2>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-val" id="res-score">0 / 0</div>
+            <div class="metric-lbl">Total Score</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val" id="res-percentage">0%</div>
+            <div class="metric-lbl">Percentage Accuracy</div>
+          </div>
+        </div>
+
+        <div class="report-header">Question Review & Performance Insights</div>
+        <div id="evaluation-nodes-anchor"></div>
+
+        <div class="btn-center-wrapper">
+          <button class="btn-prime" onclick="window.location.reload()">
+            Attempt Test Again
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const structuralQuestionBank = [
+        {
+          segment: "Verbal Intelligence",
+          prompt: "Which one is different from the rest of the choices?",
+          options: ["Ludo", "Chess", "Football", "Carrom"],
+          solution: "Football",
+          rationale:
+            "Football is an outdoor field sport requiring physical athleticism, whereas Ludo, Chess, and Carrom are categorized structurally as indoor tabletop board games.",
+        },
+        {
+          segment: "Academic (Physics)",
+          prompt:
+            "What is the standard International System (SI) unit designated for measuring Electric Current?",
+          options: ["Volt", "Ampere", "Ohm", "Watt"],
+          solution: "Ampere",
+          rationale:
+            "The Ampere (symbol: A) is the fundamental SI base unit used to measure the rate of flow of electrical charge.",
+        },
+        {
+          segment: "Academic (English)",
+          prompt:
+            "Identify the closest absolute synonym for the term 'ABANDON':",
+          options: ["Keep", "Leave", "Adopt", "Pursue"],
+          solution: "Leave",
+          rationale:
+            "'Abandon' formally represents a complete relinquishment or cessation of control; hence, 'Leave' maps as the primary contextual synonym.",
+        },
+        {
+          segment: "Academic (General Knowledge)",
+          prompt:
+            "Who served as the first appointed Prime Minister of Pakistan following independence?",
+          options: [
+            "Liaquat Ali Khan",
+            "Quaid-e-Azam",
+            "Allama Iqbal",
+            "Ayub Khan",
+          ],
+          solution: "Liaquat Ali Khan",
+          rationale:
+            "Nawabzada Liaquat Ali Khan assumed office as the inaugural Prime Minister of Pakistan on August 15, 1947.",
+        },
+        {
+          segment: "Verbal Intelligence",
+          prompt:
+            "If the day before yesterday was Sunday, what calendar day will fall on the day after tomorrow?",
+          options: ["Tuesday", "Wednesday", "Thursday", "Friday"],
+          solution: "Thursday",
+          rationale:
+            "If the day before yesterday was Sunday, then yesterday was Monday, and today is Tuesday. Consequently, tomorrow is Wednesday, rendering the day after tomorrow Thursday.",
+        },
+        {
+          segment: "Academic (Physics)",
+          prompt:
+            "A 'Light-year' is a unit calibrated for the measurement of which scalar or vector quantity?",
+          options: [
+            "Astrophysical Time",
+            "Cosmic Velocity",
+            "Astronomical Distance",
+            "Luminous Intensity",
+          ],
+          solution: "Astronomical Distance",
+          rationale:
+            "A light-year represents an astronomical metrics tracking total spatial linear distance traveled by a photon in a vacuum during a full Julian year.",
+        },
+        {
+          segment: "Academic (English)",
+          prompt:
+            "Complete the grammatical structure: 'The recruit is highly afraid _____ deep open water bodies.'",
+          options: ["with", "of", "by", "from"],
+          solution: "of",
+          rationale:
+            "The adjective 'afraid' universally demands the structural fixed preposition dependency 'of' to connect logically to its objective complement.",
+        },
+        {
+          segment: "Academic (General Knowledge)",
+          prompt:
+            "Which award constitutes the highest military honor for gallantry in Pakistan?",
+          options: [
+            "Hilal-e-Jurat",
+            "Sitara-e-Eisaar",
+            "Nishan-e-Haider",
+            "Tamgha-e-Basalat",
+          ],
+          solution: "Nishan-e-Haider",
+          rationale:
+            "Nishan-e-Haider is Pakistan's ultimate military decoration, awarded exclusively for extreme valor and acts of heroic devotion in the face of the enemy.",
+        },
+        {
+          segment: "Academic (Physics)",
+          prompt:
+            "When an object enters free-fall under a frictionless uniform gravitational field, its total mechanical energy:",
+          options: [
+            "Increases Linearly",
+            "Decreases Inversely",
+            "Remains Absolutely Constant",
+            "Drops to Zero",
+          ],
+          solution: "Remains Absolutely Constant",
+          rationale:
+            "By the Law of Conservation of Energy, the continuous loss of gravitational potential energy is precisely converted into kinetic energy, keeping the net sum invariant.",
+        },
+        {
+          segment: "Verbal Intelligence",
+          prompt:
+            "Complete the analogical pairing: Man is to Run as Bird is to _____.",
+          options: ["Fly", "Swim", "Perch", "Glade"],
+          solution: "Fly",
+          rationale:
+            "The relationship represents primary biomechanical locomotion modes. A human travels rapidly on land by running; a bird traverses space primarily via flight.",
+        },
+      ];
+
+      let executionDataset = [];
+      let executionPointer = 0;
+      let responseMap = {};
+      let absoluteSecondsRemaining = 30 * 60; // 30 Minutes
+      let chronologicalTimerThread = null;
+
+      function algorithmShuffle(targetArray) {
+        let modernIndex = targetArray.length;
+        while (modernIndex !== 0) {
+          let randomIndex = Math.floor(Math.random() * modernIndex);
+          modernIndex--;
+          [targetArray[modernIndex], targetArray[randomIndex]] = [
+            targetArray[randomIndex],
+            targetArray[modernIndex],
+          ];
+        }
+        return targetArray;
+      }
+
+      function initiateQuizSession() {
+        document.getElementById("start-view").style.display = "none";
+        document.getElementById("quiz-view").style.display = "block";
+
+        executionDataset = algorithmShuffle(
+          structuralQuestionBank.map((entry) => {
+            let dynamicOptions = algorithmShuffle([...entry.options]);
+            return {
+              ...entry,
+              options: dynamicOptions,
+            };
+          }),
+        );
+
+        buildDomNodes();
+        renderPointerState(0);
+        initiateChronometer();
+      }
+
+      function initiateChronometer() {
+        chronologicalTimerThread = setInterval(() => {
+          absoluteSecondsRemaining--;
+
+          let calculationMinutes = Math.floor(absoluteSecondsRemaining / 60);
+          let calculationSeconds = absoluteSecondsRemaining % 60;
+
+          let displayMinutes =
+            calculationMinutes < 10
+              ? "0" + calculationMinutes
+              : calculationMinutes;
+          let displaySeconds =
+            calculationSeconds < 10
+              ? "0" + calculationSeconds
+              : calculationSeconds;
+
+          document.getElementById("hud-timer").innerText =
+            `${displayMinutes}:${displaySeconds}`;
+
+          if (absoluteSecondsRemaining <= 0) {
+            clearInterval(chronologicalTimerThread);
+            executeFinalSubmission();
+          }
+        }, 1000);
+      }
+
+      function buildDomNodes() {
+        const anchor = document.getElementById("dynamic-questions-anchor");
+        anchor.innerHTML = "";
+
+        executionDataset.forEach((item, itemIdx) => {
+          const block = document.createElement("div");
+          block.className = `question-wrapper item-node-${itemIdx}`;
+
+          let iterativeOptionsHtml = "";
+          item.options.forEach((optionText) => {
+            iterativeOptionsHtml += `
+                        <li class="option-node" data-value="${optionText.replace(/"/g, "&quot;")}" onclick="registerUserSelection(${itemIdx}, this)">
+                            ${optionText}
+                        </li>
+                    `;
+          });
+
+          block.innerHTML = `
+                    <span class="question-tag">${item.segment}</span>
+                    <div class="question-text">Q${itemIdx + 1}: ${item.prompt}</div>
+                    <ul class="options-grid">
+                        ${iterativeOptionsHtml}
+                    </ul>
+                `;
+          anchor.appendChild(block);
+        });
+      }
+
+      function renderPointerState(targetIdx) {
+        document
+          .querySelectorAll(".question-wrapper")
+          .forEach((node) => node.classList.remove("active"));
+        document
+          .querySelector(`.item-node-${targetIdx}`)
+          .classList.add("active");
+
+        document.getElementById("hud-progress").innerText =
+          `Question ${targetIdx + 1} of ${executionDataset.length}`;
+        document.getElementById("ctrl-prev").disabled = targetIdx === 0;
+
+        if (targetIdx === executionDataset.length - 1) {
+          document.getElementById("ctrl-next").innerText = "Submit Test File";
+          document.getElementById("ctrl-next").style.backgroundColor =
+            "#c62828";
+        } else {
+          document.getElementById("ctrl-next").innerText = "Next Question";
+          document.getElementById("ctrl-next").style.backgroundColor =
+            "var(--navy-primary)";
+        }
+
+        executionPointer = targetIdx;
+      }
+
+      function registerUserSelection(itemIndex, domRef) {
+        const pickedValue = domRef.getAttribute("data-value");
+        responseMap[itemIndex] = pickedValue;
+
+        domRef.parentElement
+          .querySelectorAll(".option-node")
+          .forEach((li) => li.classList.remove("selected"));
+        domRef.classList.add("selected");
+      }
+
+      function navigateNext() {
+        if (executionPointer < executionDataset.length - 1) {
+          renderPointerState(executionPointer + 1);
+        } else {
+          if (confirm("Kya aap waqai apna test submit karna chahte hain?")) {
+            executeFinalSubmission();
+          }
+        }
+      }
+
+      function navigatePrevious() {
+        if (executionPointer > 0) {
+          renderPointerState(executionPointer - 1);
+        }
+      }
+
+      function executeFinalSubmission() {
+        if (chronologicalTimerThread) clearInterval(chronologicalTimerThread);
+
+        let verticalCorrectSum = 0;
+        const outputAnchor = document.getElementById("evaluation-nodes-anchor");
+        outputAnchor.innerHTML = "";
+
+        executionDataset.forEach((data, index) => {
+          const userChoice = responseMap[index] || "Unattempted / Left Blank";
+          const absolutePass = userChoice === data.solution;
+
+          if (absolutePass) {
+            verticalCorrectSum++;
+          }
+
+          const nodeCard = document.createElement("div");
+          nodeCard.className = `report-node ${absolutePass ? "correct-edge" : "wrong-edge"}`;
+
+          nodeCard.innerHTML = `
+                    <div class="report-q">Q${index + 1}: ${data.prompt} <span style="font-size:11px; color:#64748b; font-weight:normal;">(${data.segment})</span></div>
+                    <div class="report-meta-line">Aapka Jawab: <span class="${absolutePass ? "badge-ok" : "badge-err"}">${userChoice}</span></div>
+                    ${!absolutePass ? `<div class="report-meta-line">Durust Jawab: <span class="badge-ok">${data.solution}</span></div>` : ""}
+                    <div class="rationale-box">
+                        <strong>Explanation:</strong> ${data.rationale}
+                    </div>
+                `;
+          outputAnchor.appendChild(nodeCard);
+        });
+
+        document.getElementById("quiz-view").style.display = "none";
+        document.getElementById("evaluation-view").style.display = "block";
+
+        document.getElementById("res-score").innerText =
+          `${verticalCorrectSum} / ${executionDataset.length}`;
+        document.getElementById("res-percentage").innerText =
+          `${Math.round((verticalCorrectSum / executionDataset.length) * 100)}%`;
+      }
+    </script>
+  </body>
+</html>
